@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Applications - Placement Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .navbar {
+      background-color: #007bff !important;
+    }
+    .card {
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="student_dashboard.html">Placement Portal</a>
+      <div class="d-flex">
+        <button class="btn btn-outline-light me-2" onclick="window.location.href='student_dashboard.html'">Home</button>
+        <button class="btn btn-outline-light" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Content -->
+  <div class="container mt-4">
+    <h2 class="text-center mb-4">📄 My Job Applications</h2>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <table class="table table-bordered table-hover text-center align-middle">
+          <thead class="table-primary">
+            <tr>
+              <th>Job Title</th>
+              <th>Company</th>
+              <th>Status</th>
+              <th>Applied On</th>
+              <th>Resume</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="applicationsTable">
+            <!-- Applications will load here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center mt-5 mb-3 text-muted">
+    &copy; 2025 College Placement System
+  </footer>
+
+  <script>
+    function loadApplications() {
+      const apps = JSON.parse(localStorage.getItem('applications')) || [];
+      const tbody = document.getElementById("applicationsTable");
+      tbody.innerHTML = "";
+
+      if (apps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-muted">No applications yet.</td></tr>`;
+        return;
+      }
+
+      apps.forEach((app, index) => {
+        const row = `
+          <tr>
+            <td>${app.jobTitle}</td>
+            <td>${app.company}</td>
+            <td class="${
+              app.status === "Accepted" ? "text-success fw-bold" :
+              app.status === "Rejected" ? "text-danger fw-bold" :
+              "text-warning fw-bold"
+            }">${app.status}</td>
+            <td>${app.appliedOn}</td>
+            <td><a href="${app.resumeLink}" target="_blank">View Resume</a></td>
+            <td>
+              <button class="btn btn-outline-danger btn-sm" onclick="cancelApplication(${index})">Cancel</button>
+            </td>
+          </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+    function cancelApplication(index) {
+      const apps = JSON.parse(localStorage.getItem('applications')) || [];
+      const job = apps[index];
+      if (confirm(`Are you sure you want to cancel your application for ${job.jobTitle}?`)) {
+        apps.splice(index, 1);
+        localStorage.setItem('applications', JSON.stringify(apps));
+        loadApplications();
+        alert("❌ Application cancelled successfully.");
+      }
+    }
+
+    function logout() {
+      if (confirm("Are you sure you want to logout?")) {
+        window.location.href = "index.html";
+      }
+    }
+    window.onload = loadApplications;
+  </script>
+</body>
+</html>

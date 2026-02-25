@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Applications - Company Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+    }
+    .sidebar {
+      height: 100vh;
+      background-color: #343a40;
+      color: white;
+      padding-top: 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 220px;
+    }
+    .sidebar h4 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      display: block;
+      padding: 12px 20px;
+      border-radius: 5px;
+      margin: 5px 10px;
+    }
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: #495057;
+    }
+    .content {
+      margin-left: 230px;
+      padding: 20px;
+    }
+    table { width: 100%; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h4>Company Dashboard</h4>
+  <a href="company_dashboard.html">Dashboard</a>
+  <a href="post_job.html">Post Job</a>
+  <a href="view_applications.html" class="active">View Applications</a>
+  <a href="reports.html">Reports</a>
+  <a href="index.html">Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="content">
+  <h2 class="mb-4">Job Applications</h2>
+  <p class="text-muted">Below are all applications submitted by students for your posted jobs.</p>
+
+  <table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>#</th>
+        <th>Student Name</th>
+        <th>Email</th>
+        <th>Job Title</th>
+        <th>Status</th>
+        <th>Resume</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="applicationsTable">
+      <!-- Dynamic content will be loaded here -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+  function loadApplications() {
+    console.log("Loading applications...");
+    const applications = JSON.parse(localStorage.getItem("studentApplications") || "[]");
+    const tableBody = document.getElementById("applicationsTable");
+    tableBody.innerHTML = "";  // Clear existing rows
+    if (applications.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="7" class="text-muted">No applications yet.</td></tr>';
+      console.log("No applications found in localStorage.");
+      return;
+    }
+    applications.forEach((app, index) => {
+      console.log("Adding application:", app);
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${app.name || 'N/A'}</td>
+        <td>${app.email || 'N/A'}</td>
+        <td>${app.jobTitle || 'N/A'}</td>
+        <td><span class="badge bg-${app.status === 'Accepted' ? 'success' : app.status === 'Rejected' ? 'danger' : 'warning'}">${app.status || 'Pending'}</span></td>
+        <td><a href="#" onclick="downloadResume('${app.resume}')" class="btn btn-sm btn-outline-primary">Download</a></td>
+        <td>
+          <button class="btn btn-sm btn-success" onclick="acceptApplication(${index})">Accept</button>
+          <button class="btn btn-sm btn-danger" onclick="rejectApplication(${index})">Reject</button>
+        </td>
+      `;
+      tableBody.appendChild(row);
+    });
+    console.log("Applications loaded successfully. Total: " + applications.length);
+  }
+
+  function acceptApplication(index) {
+    const applications = JSON.parse(localStorage.getItem("studentApplications") || "[]");
+    if (index >= 0 && index < applications.length) {
+      applications[index].status = "Accepted";
+      localStorage.setItem("studentApplications", JSON.stringify(applications));
+      alert("Application accepted!");
+      loadApplications();  // Reload to update the table
+    }
+  }
+
+  function rejectApplication(index) {
+    const applications = JSON.parse(localStorage.getItem("studentApplications") || "[]");
+    if (index >= 0 && index < applications.length) {
+      applications[index].status = "Rejected";
+      localStorage.setItem("studentApplications", JSON.stringify(applications));
+      alert("Application rejected!");
+      loadApplications();  // Reload to update the table
+    }
+  }
+
+  function downloadResume(filename) {
+    if (filename) {
+      // Simulate a download or open a new tab; replace with your actual server URL if available
+      if (filename.startsWith('http')) {
+        window.open(filename, '_blank');  // Open the URL in a new tab if it's a full link
+      } else {
+        alert("Resume filename: " + filename + "\nTo download, set up a server or use a full URL.");
+        // Example: If you have a server, use window.location.href = 'http://yourserver.com/resumes/' + filename;
+      }
+    } else {
+      alert("No resume available for download.");
+    }
+    console.log("Download attempted for:", filename);
+  }
+
+  window.onload = () => {
+    loadApplications();
+  };
+</script>
+</body>
+</html>

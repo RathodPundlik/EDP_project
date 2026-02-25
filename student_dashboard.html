@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placement Portal - Student Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body { 
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      min-height: 100vh;
+    }
+    .card { 
+      border-radius: 15px; 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .section-title { 
+      border-left: 5px solid #007bff; 
+      padding-left: 10px; 
+      margin-top: 40px; 
+    }
+    .btn-primary, .btn-success { 
+      border-radius: 20px; 
+    }
+    .job-card { 
+      margin-bottom: 20px; 
+    } 
+    .nav-tabs .nav-link.active { 
+      background-color: #007bff; 
+      color: white; 
+    }
+    .job-detail { font-size: 0.9rem; color: #555; margin-bottom: 5px; }
+    .profile-icon {
+      font-size: 1.5rem;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .profile-icon:hover {
+      transform: scale(1.1);
+      color: #ffd700;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="student_dashboard.html">Placement Portal - Student</a>
+      <div class="d-flex align-items-center ms-auto">
+        <span id="welcomeName" class="text-white me-3 fw-semibold"></span>
+        <i class="bi bi-person-circle profile-icon me-3" id="profileBtn" title="My Profile"></i>
+        <button class="btn btn-outline-light" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4"> 
+    <!-- Tabs for Jobs and Applications -->
+    <div id="mainTabs">
+      <ul class="nav nav-tabs" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="jobs-tab" data-bs-toggle="tab" data-bs-target="#jobs" type="button" role="tab">Available Jobs</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="applications-tab" data-bs-toggle="tab" data-bs-target="#applications" type="button" role="tab">My Applications</button>
+        </li>
+      </ul>
+
+      <div class="tab-content mt-3"> 
+        <!-- Jobs Tab -->
+        <div class="tab-pane fade show active" id="jobs" role="tabpanel">
+          <h4 class="section-title">💼 Available Jobs</h4>
+          <div class="d-flex my-3">
+            <input type="text" id="searchJob" class="form-control me-2" placeholder="Search jobs..." onkeyup="renderJobs()" />
+            <button class="btn btn-secondary" onclick="sortJobs()">Sort A-Z</button>
+          </div>
+          <div id="jobList" class="row mt-3"></div>
+        </div>
+
+        <!-- Applications Tab -->
+        <div class="tab-pane fade" id="applications" role="tabpanel">
+          <h4 class="section-title">📋 My Applications</h4>
+          <div class="card p-3 mt-3">
+            <table class="table table-bordered table-hover text-center align-middle">
+              <thead class="table-primary">
+                <tr>
+                  <th>Job Title & Details</th>
+                  <th>Company</th>
+                  <th>Status</th>
+                  <th>Resume</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="applicationsTable">
+                <tr><td colspan="5" class="text-muted">No applications yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Section -->
+    <div id="profileSection" class="mt-4" style="display:none;">
+      <h4 class="section-title">👤 My Profile</h4>
+      <div class="card p-3 mt-3">
+        <form id="profileForm">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="studentName" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Email</label>
+              <input type="email" id="studentEmail" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">CGPA</label>
+              <input type="text" id="studentCGPA" class="form-control" placeholder="8.0" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" id="studentPhone" class="form-control" placeholder="123-456-7890" />
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Address</label>
+              <input type="text" id="studentAddress" class="form-control" placeholder="123 Main St, City, Country" />
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="form-label">Upload Resume (PDF)</label>
+            <input type="file" id="resumeUpload" accept=".pdf" class="form-control" onchange="uploadResume()" />
+            <p id="resumeStatus" class="text-success fw-bold mt-2"></p>
+          </div>
+          <div class="mt-3 d-flex justify-content-between">
+            <button class="btn btn-primary" type="submit">Save Profile</button>
+            <button type="button" class="btn btn-secondary" id="backBtn"><i class="bi bi-arrow-left-circle me-1"></i>Back</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center mt-5 mb-3 text-muted">&copy; 2025 College Placement System</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function logout() {
+      alert("Logged out successfully!");
+      window.location.href = "student_login.html";
+    }
+
+    // Toggle profile view
+    document.getElementById("profileBtn").addEventListener("click", () => {
+      document.getElementById("mainTabs").style.display = "none";
+      document.getElementById("profileSection").style.display = "block";
+    });
+    document.getElementById("backBtn").addEventListener("click", () => {
+      document.getElementById("profileSection").style.display = "none";
+      document.getElementById("mainTabs").style.display = "block";
+    });
+
+    // Upload Resume
+    function uploadResume() {
+      const fileInput = document.getElementById("resumeUpload");
+      if (fileInput.files.length > 0) {
+        const fileName = fileInput.files[0].name;
+        localStorage.setItem("studentResume", fileName);
+        document.getElementById("resumeStatus").innerText = `Uploaded: ${fileName}`;
+      }
+    }
+
+    // Save Profile
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("studentEmail").value;
+      const profile = {
+        name: document.getElementById("studentName").value,
+        email: email,
+        cgpa: document.getElementById("studentCGPA").value,
+        phone: document.getElementById("studentPhone").value,
+        address: document.getElementById("studentAddress").value,
+        resume: localStorage.getItem("studentResume") || ""
+      };
+      localStorage.setItem(`studentProfile_${email}`, JSON.stringify(profile));
+      localStorage.setItem("studentEmail", email); 
+      document.getElementById("welcomeName").innerText = `Welcome, ${profile.name}`;
+      alert("✅ Profile saved successfully!");
+    });
+
+    // Load jobs from company
+    function getJobs() {
+      return JSON.parse(localStorage.getItem("companyJobs") || "[]");
+    }
+
+    let jobs = getJobs();
+    let sorted = false;
+
+    function renderJobs() {
+      const list = document.getElementById("jobList");
+      const search = document.getElementById("searchJob").value.toLowerCase();
+      let allJobs = [...jobs];
+      if (sorted) allJobs.sort((a,b) => (a.company + a.role).localeCompare(b.company + b.role));
+      if (search) allJobs = allJobs.filter(j => j.company.toLowerCase().includes(search) || j.role.toLowerCase().includes(search));
+
+      list.innerHTML = "";
+      allJobs.forEach((job,index) => {
+        const div = document.createElement("div");
+        div.className = "col-md-6";
+        div.innerHTML = `
+          <div class="card job-card p-3">
+            <h5>${job.role}</h5>
+            <p class="text-muted">${job.company}</p>
+            <div class="job-detail"><strong>Location:</strong> ${job.location || 'N/A'}</div>
+            <div class="job-detail"><strong>Salary:</strong> ${job.salary || 'N/A'}</div>
+            <div class="job-detail"><strong>Type:</strong> ${job.type || 'N/A'}</div>
+            <div class="job-detail"><strong>Skills:</strong> ${job.skills || 'N/A'}</div>
+            <div class="job-detail"><strong>Deadline:</strong> ${job.deadline || 'N/A'}</div>
+            <div class="job-detail"><strong>Experience:</strong> ${job.experience || 'N/A'}</div>
+            <div class="job-detail"><strong>Notes:</strong> ${job.notes || 'N/A'}</div>
+            <button class="btn btn-success w-100 mt-2" onclick="openApplyModal(${index})">Apply</button>
+          </div>`;
+        list.appendChild(div);
+      });
+    }
+
+    function sortJobs() {
+      sorted = !sorted;
+      renderJobs();
+    }
+
+    // Apply Job
+    function openApplyModal(index) {
+      const jobs = JSON.parse(localStorage.getItem("companyJobs") || "[]");
+      const appliedJob = jobs[index];
+
+      let applications = JSON.parse(localStorage.getItem("studentApplications") || "[]");
+      const exists = applications.some(a => a.company === appliedJob.company && a.role === appliedJob.role);
+      if (exists) {
+        alert("You have already applied for this job!");
+        return;
+      }
+
+      applications.push(appliedJob);
+      localStorage.setItem("studentApplications", JSON.stringify(applications));
+      alert("✅ Applied successfully!");
+      renderApplications();
+    }
+
+    // Render My Applications
+    function renderApplications() {
+      const applications = JSON.parse(localStorage.getItem("studentApplications") || "[]");
+      const tableBody = document.getElementById("applicationsTable");
+      tableBody.innerHTML = "";
+
+      if (applications.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="text-muted">No applications yet.</td></tr>';
+        return;
+      }
+
+      applications.forEach((job,index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <b>${job.role}</b><br>
+            <small>${job.description}</small>
+            <div style="font-size:0.85rem; margin-top:5px;">
+              <b>Location:</b> ${job.location} | 
+              <b>Salary:</b> ${job.salary} | 
+              <b>Type:</b> ${job.type} | 
+              <b>Skills:</b> ${job.skills} | 
+              <b>Deadline:</b> ${job.deadline} | 
+              <b>Experience:</b> ${job.experience} yrs | 
+              <b>Notes:</b> ${job.notes || "—"}
+            </div>
+          </td>
+          <td>${job.company}</td>
+          <td><span class="badge bg-info text-dark">Applied</span></td>
+          <td>${localStorage.getItem("studentResume") || "Not Uploaded"}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="withdrawApplication(${index})">Withdraw</button></td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function withdrawApplication(index) {
+      let applications = JSON.parse(localStorage.getItem("studentApplications") || "[]");
+      applications.splice(index,1);
+      localStorage.setItem("studentApplications", JSON.stringify(applications));
+      renderApplications();
+    }
+
+    // On Load
+    window.onload = () => {
+      const storedEmail = localStorage.getItem("studentEmail");
+      const profile = JSON.parse(localStorage.getItem(`studentProfile_${storedEmail}`) || "{}");
+
+      document.getElementById("welcomeName").innerText = profile.name ? `Welcome, ${profile.name}` : "";
+      document.getElementById("studentName").value = profile.name || "";
+      document.getElementById("studentEmail").value = profile.email || storedEmail || "";
+      document.getElementById("studentCGPA").value = profile.cgpa || "";
+      document.getElementById("studentPhone").value = profile.phone || "";
+      document.getElementById("studentAddress").value = profile.address || "";
+      if (profile.resume) document.getElementById("resumeStatus").innerText = "Uploaded: " + profile.resume;
+
+      renderJobs();
+      renderApplications(); // render applied jobs
+    };
+  </script>
+</body>
+</html>

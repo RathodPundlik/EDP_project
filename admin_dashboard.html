@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - Placement Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      min-height: 100vh;
+    }
+    .card {
+      border-radius: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .navbar-brand {
+      font-weight: bold;
+      color: white !important;
+    }
+    .btn {
+      border-radius: 20px;
+    }
+    .section-title { border-left: 5px solid #007bff; padding-left: 10px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="admin_dashboard.html">Placement Portal - Admin</a>
+      <div class="d-flex align-items-center">
+        <a href="#" class="nav-link text-white me-3" id="profileBtn">Profile</a>
+        <button class="btn btn-outline-light" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4" id="mainDashboard">
+    <h3 class="text-center text-dark mb-4">📊 Admin Dashboard Overview</h3>
+
+    <!-- Stats Section -->
+    <div class="row text-center mb-4">
+      <div class="col-md-3 mb-3">
+        <div class="card p-3 bg-light">
+          <h5>Total Students</h5>
+          <h3 id="studentCount" class="text-success fw-bold">0</h3>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card p-3 bg-light">
+          <h5>Total Companies</h5>
+          <h3 id="companyCount" class="text-primary fw-bold">0</h3>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card p-3 bg-light">
+          <h5>Total Jobs Posted</h5>
+          <h3 id="jobCount" class="text-warning fw-bold">0</h3>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card p-3 bg-light">
+          <h5>Total Applications</h5>
+          <h3 id="applicationCount" class="text-danger fw-bold">0</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs for Management -->
+    <ul class="nav nav-tabs mb-3" id="adminTabs">
+      <li class="nav-item"><button class="nav-link active" id="studentsTab" onclick="showSection('students')">Students</button></li>
+      <li class="nav-item"><button class="nav-link" id="companiesTab" onclick="showSection('companies')">Companies</button></li>
+      <li class="nav-item"><button class="nav-link" id="jobsTab" onclick="showSection('jobs')">Jobs</button></li>
+      <li class="nav-item"><button class="nav-link" id="applicationsTab" onclick="showSection('applications')">Applications</button></li>
+    </ul>
+
+    <!-- Management Tables -->
+    <div id="studentsSection" class="section">
+      <h5 class="mb-3">👩‍🎓 Registered Students</h5>
+      <table class="table table-bordered table-hover">
+        <thead class="table-success">
+          <tr>
+            <th>Name</th><th>Email</th><th>CGPA</th><th>Phone</th><th>Address</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTable"></tbody>
+      </table>
+    </div>
+
+    <div id="companiesSection" class="section" style="display:none;">
+      <h5 class="mb-3">🏢 Registered Companies</h5>
+      <table class="table table-bordered table-hover">
+        <thead class="table-primary">
+          <tr>
+            <th>Company Name</th><th>Email</th><th>Contact</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="companiesTable"></tbody>
+      </table>
+    </div>
+
+    <div id="jobsSection" class="section" style="display:none;">
+      <h5 class="mb-3">💼 Jobs Posted</h5>
+      <table class="table table-bordered table-hover">
+        <thead class="table-warning">
+          <tr>
+            <th>Title</th><th>Company</th><th>Location</th><th>Salary</th><th>Skills</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="jobsTable"></tbody>
+      </table>
+    </div>
+
+    <div id="applicationsSection" class="section" style="display:none;">
+      <h5 class="mb-3">📄 Student Applications</h5>
+      <table class="table table-bordered table-hover">
+        <thead class="table-danger">
+          <tr>
+            <th>Job Title</th><th>Student</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="applicationsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Profile Section -->
+  <div class="container mt-4" id="profileSection" style="display:none;">
+    <h4 class="section-title">👤 Admin Profile</h4>
+    <div class="card p-3 mt-3">
+      <form id="profileForm">
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="adminName" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" id="adminEmail" class="form-control" required />
+        </div>
+        <div class="mt-3 d-flex justify-content-between">
+          <button class="btn btn-primary" type="submit">Save Profile</button>
+          <button type="button" class="btn btn-secondary" id="backBtn">Back</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function logout() {
+      alert("Admin logged out successfully!");
+      window.location.href = "index.html";
+    }
+
+    function showSection(section) {
+      document.querySelectorAll('.section').forEach(sec => sec.style.display = "none");
+      document.getElementById(section + "Section").style.display = "block";
+      document.querySelectorAll('.nav-link').forEach(tab => tab.classList.remove('active'));
+      if(document.getElementById(section + "Tab")) {
+        document.getElementById(section + "Tab").classList.add('active');
+      }
+    }
+
+    document.getElementById("profileBtn").addEventListener("click", () => {
+      document.getElementById("mainDashboard").style.display = "none";
+      document.getElementById("profileSection").style.display = "block";
+    });
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      document.getElementById("profileSection").style.display = "none";
+      document.getElementById("mainDashboard").style.display = "block";
+    });
+
+    document.getElementById("profileForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const profile = {
+        name: document.getElementById("adminName").value,
+        email: document.getElementById("adminEmail").value
+      };
+      localStorage.setItem("adminProfile", JSON.stringify(profile));
+      alert("✅ Profile saved successfully!");
+    });
+
+    function loadData() {
+      const students = JSON.parse(localStorage.getItem("students") || "[]");
+      const companies = JSON.parse(localStorage.getItem("companies") || "[]");
+      const jobs = JSON.parse(localStorage.getItem("companyJobs") || "[]");
+      const apps = JSON.parse(localStorage.getItem("studentApplications") || "[]");
+      const profile = JSON.parse(localStorage.getItem("adminProfile") || "{}");
+
+      document.getElementById("studentCount").innerText = students.length;
+      document.getElementById("companyCount").innerText = companies.length;
+      document.getElementById("jobCount").innerText = jobs.length;
+      document.getElementById("applicationCount").innerText = apps.length;
+
+      document.getElementById("adminName").value = profile.name || "";
+      document.getElementById("adminEmail").value = profile.email || "";
+
+      const studentTable = document.getElementById("studentsTable");
+      studentTable.innerHTML = students.map((s,i)=>`
+        <tr>
+          <td>${s.name}</td>
+          <td>${s.email}</td>
+          <td>${s.cgpa || 'N/A'}</td>
+          <td>${s.phone || 'N/A'}</td>
+          <td>${s.address || 'N/A'}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteStudent(${i})">Delete</button></td>
+        </tr>`).join('');
+
+      const companyTable = document.getElementById("companiesTable");
+      companyTable.innerHTML = companies.map((c,i)=>`
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.email}</td>
+          <td>${c.contact || 'N/A'}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteCompany(${i})">Delete</button></td>
+        </tr>`).join('');
+
+      const jobsTable = document.getElementById("jobsTable");
+      jobsTable.innerHTML = jobs.map((j,i)=>`
+        <tr>
+          <td>${j.title}</td>
+          <td>${j.company}</td>
+          <td>${j.location || 'N/A'}</td>
+          <td>${j.salary || 'N/A'}</td>
+          <td>${j.skills || 'N/A'}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteJob(${i})">Delete</button></td>
+        </tr>`).join('');
+
+      const appsTable = document.getElementById("applicationsTable");
+      appsTable.innerHTML = apps.map((a,i)=>`
+        <tr>
+          <td>${a.jobTitle}</td>
+          <td>${a.profile.name}</td>
+          <td>${a.status}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteApplication(${i})">Delete</button></td>
+        </tr>`).join('');
+    }
+
+    function deleteStudent(index){let s=JSON.parse(localStorage.getItem("students")||"[]");s.splice(index,1);localStorage.setItem("students",JSON.stringify(s));loadData();}
+    function deleteCompany(index){let c=JSON.parse(localStorage.getItem("companies")||"[]");c.splice(index,1);localStorage.setItem("companies",JSON.stringify(c));loadData();}
+    function deleteJob(index){let j=JSON.parse(localStorage.getItem("companyJobs")||"[]");j.splice(index,1);localStorage.setItem("companyJobs",JSON.stringify(j));loadData();}
+    function deleteApplication(index){let a=JSON.parse(localStorage.getItem("studentApplications")||"[]");a.splice(index,1);localStorage.setItem("studentApplications",JSON.stringify(a));loadData();}
+
+    window.onload = loadData;
+  </script>
+</body>
+</html>
